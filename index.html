@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kahit Sino Muna Quest: Move On Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #121212;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #1e1e1e;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.3);
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            color: #ff4d4d;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.7);
+        }
+
+        .game-subtitle {
+            font-size: 1.2rem;
+            color: #ff9999;
+            margin-bottom: 20px;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background-color: #2a2a2a;
+            padding: 10px 15px;
+            border-radius: 10px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+
+        .stat-icon {
+            margin-right: 8px;
+            font-size: 1.3rem;
+        }
+
+        .maze-container {
+            position: relative;
+            margin: 0 auto 20px;
+            border: 3px solid #ff4d4d;
+            border-radius: 10px;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        .maze {
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            width: 450px;
+            height: 450px;
+        }
+
+        .cell {
+            width: 30px;
+            height: 30px;
+            position: relative;
+        }
+
+        .wall {
+            background-color: #333;
+        }
+
+        .path {
+            background-color: #111;
+        }
+
+        .player {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: #4d94ff;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            z-index: 10;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 10px rgba(77, 148, 255, 0.7);
+        }
+
+        .ex {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: #ff4d4d;
+            border-radius: 50%;
+            z-index: 9;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 77, 77, 0.7);
+        }
+
+        .third-party {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: #ffcc00;
+            border-radius: 50%;
+            z-index: 8;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
+        }
+
+        .exit {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: #33cc33;
+            border-radius: 50%;
+            z-index: 7;
+            box-shadow: 0 0 10px rgba(51, 204, 51, 0.7);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        .control-btn:hover {
+            background-color: #ff6666;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background-color: #2a2a2a;
+            font-size: 1.1rem;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .game-over-content {
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .game-over-title {
+            font-size: 2.5rem;
+            color: #ff4d4d;
+            margin-bottom: 20px;
+        }
+
+        .game-over-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .restart-btn {
+            background-color: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background-color 0.3s;
+        }
+
+        .restart-btn:hover {
+            background-color: #ff6666;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .instructions {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .instructions h3 {
+            color: #ff4d4d;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #2a2a2a;
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" id="soundToggle">🔊</button>
+    
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">Kahit Sino Muna Quest</h1>
+            <p class="game-subtitle">Move On Game: Find the Third Party in the Maze!</p>
+        </div>
+
+        <div class="instructions">
+            <h3>How to Play:</h3>
+            <ul>
+                <li>Navigate through the maze using arrow keys or WASD</li>
+                <li>Find the Third Party (yellow) in each level</li>
+                <li>Avoid your Ex (red) who can't move on</li>
+                <li>Reach the Exit (green) after finding the Third Party</li>
+                <li>You lose a life if caught by your Ex</li>
+                <li>Game Over when you run out of lives!</li>
+                <li>Move on and don't be foolish - find someone new!</li>
+            </ul>
+        </div>
+
+        <div class="game-stats">
+            <div class="stat">
+                <span class="stat-icon">❤️</span>
+                <span id="lives">Lives: 3</span>
+            </div>
+            <div class="stat">
+                <span class="stat-icon">🏆</span>
+                <span id="level">Level: 1</span>
+            </div>
+            <div class="stat">
+                <span class="stat-icon">🔍</span>
+                <span id="found">Third Party Found: No</span>
+            </div>
+        </div>
+
+        <div class="maze-container">
+            <div class="maze" id="maze"></div>
+        </div>
+
+        <div class="message" id="message">
+            Find the Third Party in the maze! Avoid your Ex who can't move on!
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" id="startBtn">Start Game</button>
+            <button class="control-btn" id="restartBtn">Restart Level</button>
+        </div>
+    </div>
+
+    <div class="game-over hidden" id="gameOver">
+        <div class="game-over-content">
+            <h2 class="game-over-title">Game Over!</h2>
+            <p class="game-over-message" id="gameOverMessage">
+                You ran out of lives! Your ex caught you too many times.<br>
+                Remember: Move on and don't be foolish! Find someone new!
+            </p>
+            <button class="restart-btn" id="restartGameBtn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let currentLevel = 1;
+        let lives = 3;
+        let gameActive = false;
+        let playerPosition = { x: 1, y: 1 };
+        let exPosition = { x: 13, y: 13 };
+        let thirdPartyPosition = { x: 7, y: 7 };
+        let exitPosition = { x: 13, y: 1 };
+        let thirdPartyFound = false;
+        let soundEnabled = true;
+
+        // DOM elements
+        const mazeElement = document.getElementById('maze');
+        const livesElement = document.getElementById('lives');
+        const levelElement = document.getElementById('level');
+        const foundElement = document.getElementById('found');
+        const messageElement = document.getElementById('message');
+        const gameOverElement = document.getElementById('gameOver');
+        const gameOverMessageElement = document.getElementById('gameOverMessage');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const restartGameBtn = document.getElementById('restartGameBtn');
+        const soundToggle = document.getElementById('soundToggle');
+
+        // Sound effects
+        const sounds = {
+            move: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            caught: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            found: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            levelComplete: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE'),
+            gameOver: new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBTGH0fPTgjMGHm7A7+OZURE')
+        };
+
+        // Level layouts (0 = wall, 1 = path)
+        const levels = [
+            // Level 1
+            [
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,1,0,1,1,1,1,1,0,1,1,1,0],
+                [0,1,0,1,0,1,0,0,0,1,0,1,0,1,0],
+                [0,1,0,1,1,1,1,1,0,1,1,1,0,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,0,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],
+                [0,1,1,1,0,1,1,1,1,1,0,1,1,1,0],
+                [0,0,0,1,0,1,0,0,0,1,0,1,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,0,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            ],
+            // Level 2
+            [
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,1,1,1,0,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,1,0,1,0,0,0,0,0,1,0],
+                [0,1,1,1,0,1,1,1,1,1,1,1,0,1,0],
+                [0,0,0,1,0,0,0,1,0,0,0,1,0,1,0],
+                [0,1,1,1,1,1,1,1,0,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,0,0,1,0,0,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,1,0,0,0,1,0,0,0,1,0],
+                [0,1,1,1,1,1,0,1,1,1,1,1,0,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,1,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,0,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            ],
+            // Level 3
+            [
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,1,0,1,1,1,1,1,0,1,1,1,0],
+                [0,1,0,1,0,1,0,0,0,1,0,1,0,1,0],
+                [0,1,0,1,1,1,1,1,0,1,1,1,0,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,0,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],
+                [0,1,1,1,0,1,1,1,1,1,0,1,1,1,0],
+                [0,0,0,1,0,1,0,0,0,1,0,1,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,0,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            ],
+            // Level 4
+            [
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],
+                [0,1,0,1,1,1,1,1,1,1,1,1,0,1,0],
+                [0,1,0,1,0,0,0,1,0,0,0,1,0,1,0],
+                [0,1,0,1,1,1,0,1,0,1,1,1,0,1,0],
+                [0,1,0,0,0,1,0,1,0,1,0,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,0,1,0,1,1,1,1,1,0],
+                [0,0,0,0,0,1,0,1,0,1,0,0,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,0,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            ],
+            // Level 5
+            [
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+                [0,1,1,1,0,1,1,1,1,1,0,1,1,1,0],
+                [0,1,0,1,0,1,0,0,0,1,0,1,0,1,0],
+                [0,1,0,1,1,1,1,1,0,1,1,1,0,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,0,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,1,0,0,0,1,0,0,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,1,0,0,0,0,0,1,0],
+                [0,1,1,1,0,1,1,1,1,1,0,1,1,1,0],
+                [0,0,0,1,0,1,0,0,0,1,0,1,0,0,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,1,0,0,0,0,0,0,0,0,0,0,0,1,0],
+                [0,1,1,1,1,1,1,1,1,1,1,1,1,1,0],
+                [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+            ]
+        ];
+
+        // Initialize game
+        function initGame() {
+            currentLevel = 1;
+            lives = 3;
+            gameActive = false;
+            thirdPartyFound = false;
+            updateUI();
+            createMaze();
+            showMessage("Find the Third Party in the maze! Avoid your Ex who can't move on!");
+        }
+
+        // Create maze based on current level
+        function createMaze() {
+            mazeElement.innerHTML = '';
+            const level = levels[currentLevel - 1];
+            
+            for (let y = 0; y < 15; y++) {
+                for (let x = 0; x < 15; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${x}-${y}`;
+                    
+                    if (level[y][x] === 0) {
+                        cell.classList.add('wall');
+                    } else {
+                        cell.classList.add('path');
+                    }
+                    
+                    mazeElement.appendChild(cell);
+                }
+            }
+            
+            // Place game elements
+            placePlayer();
+            placeEx();
+            placeThirdParty();
+            placeExit();
+        }
+
+        // Place player in the maze
+        function placePlayer() {
+            const player = document.createElement('div');
+            player.className = 'player';
+            player.id = 'player';
+            const cell = document.getElementById(`cell-${playerPosition.x}-${playerPosition.y}`);
+            cell.appendChild(player);
+        }
+
+        // Place ex in the maze
+        function placeEx() {
+            const ex = document.createElement('div');
+            ex.className = 'ex';
+            ex.id = 'ex';
+            const cell = document.getElementById(`cell-${exPosition.x}-${exPosition.y}`);
+            cell.appendChild(ex);
+        }
+
+        // Place third party in the maze
+        function placeThirdParty() {
+            const thirdParty = document.createElement('div');
+            thirdParty.className = 'third-party';
+            thirdParty.id = 'third-party';
+            const cell = document.getElementById(`cell-${thirdPartyPosition.x}-${thirdPartyPosition.y}`);
+            cell.appendChild(thirdParty);
+        }
+
+        // Place exit in the maze
+        function placeExit() {
+            const exit = document.createElement('div');
+            exit.className = 'exit';
+            exit.id = 'exit';
+            const cell = document.getElementById(`cell-${exitPosition.x}-${exitPosition.y}`);
+            cell.appendChild(exit);
+        }
+
+        // Move player
+        function movePlayer(dx, dy) {
+            if (!gameActive) return;
+            
+            const newX = playerPosition.x + dx;
+            const newY = playerPosition.y + dy;
+            
+            // Check if new position is valid
+            if (isValidMove(newX, newY)) {
+                // Remove player from current position
+                const player = document.getElementById('player');
+                player.remove();
+                
+                // Update player position
+                playerPosition.x = newX;
+                playerPosition.y = newY;
+                
+                // Place player in new position
+                placePlayer();
+                
+                // Play move sound
+                playSound('move');
+                
+                // Check if player found third party
+                if (playerPosition.x === thirdPartyPosition.x && playerPosition.y === thirdPartyPosition.y && !thirdPartyFound) {
+                    thirdPartyFound = true;
+                    foundElement.textContent = "Third Party Found: Yes";
+                    showMessage("You found the Third Party! Now find the exit to move on!");
+                    speak("You found the Third Party! Now find the exit to move on!");
+                    playSound('found');
+                    
+                    // Remove third party from maze
+                    const thirdParty = document.getElementById('third-party');
+                    thirdParty.remove();
+                }
+                
+                // Check if player reached exit
+                if (playerPosition.x === exitPosition.x && playerPosition.y === exitPosition.y && thirdPartyFound) {
+                    levelComplete();
+                }
+                
+                // Move ex after player moves
+                moveEx();
+            }
+        }
+
+        // Check if move is valid
+        function isValidMove(x, y) {
+            const level = levels[currentLevel - 1];
+            return x >= 0 && x < 15 && y >= 0 && y < 15 && level[y][x] === 1;
+        }
+
+        // Move ex (simple AI)
+        function moveEx() {
+            // Simple pathfinding: move towards player
+            const dx = playerPosition.x - exPosition.x;
+            const dy = playerPosition.y - exPosition.y;
+            
+            let moveX = 0;
+            let moveY = 0;
+            
+            // Decide which direction to move
+            if (Math.abs(dx) > Math.abs(dy)) {
+                moveX = dx > 0 ? 1 : -1;
+            } else {
+                moveY = dy > 0 ? 1 : -1;
+            }
+            
+            const newX = exPosition.x + moveX;
+            const newY = exPosition.y + moveY;
+            
+            // Check if new position is valid
+            if (isValidMove(newX, newY)) {
+                // Remove ex from current position
+                const ex = document.getElementById('ex');
+                ex.remove();
+                
+                // Update ex position
+                exPosition.x = newX;
+                exPosition.y = newY;
+                
+                // Place ex in new position
+                placeEx();
+                
+                // Check if ex caught player
+                if (exPosition.x === playerPosition.x && exPosition.y === playerPosition.y) {
+                    playerCaught();
+                }
+            } else {
+                // Try alternative direction if primary direction is blocked
+                if (moveX !== 0) {
+                    moveX = 0;
+                    moveY = dy > 0 ? 1 : -1;
+                } else {
+                    moveY = 0;
+                    moveX = dx > 0 ? 1 : -1;
+                }
+                
+                const altX = exPosition.x + moveX;
+                const altY = exPosition.y + moveY;
+                
+                if (isValidMove(altX, altY)) {
+                    // Remove ex from current position
+                    const ex = document.getElementById('ex');
+                    ex.remove();
+                    
+                    // Update ex position
+                    exPosition.x = altX;
+                    exPosition.y = altY;
+                    
+                    // Place ex in new position
+                    placeEx();
+                    
+                    // Check if ex caught player
+                    if (exPosition.x === playerPosition.x && exPosition.y === playerPosition.y) {
+                        playerCaught();
+                    }
+                }
+            }
+        }
+
+        // Player caught by ex
+        function playerCaught() {
+            lives--;
+            updateUI();
+            
+            if (lives <= 0) {
+                gameOver();
+            } else {
+                showMessage("Your ex caught you! You lost a life. Be careful!");
+                speak("Your ex caught you! You lost a life. Be careful!");
+                playSound('caught');
+                
+                // Reset positions
+                playerPosition = { x: 1, y: 1 };
+                exPosition = { x: 13, y: 13 };
+                
+                // Recreate maze with new positions
+                createMaze();
+            }
+        }
+
+        // Level complete
+        function levelComplete() {
+            gameActive = false;
+            playSound('levelComplete');
+            
+            if (currentLevel < levels.length) {
+                showMessage(`Level ${currentLevel} complete! Moving to next level.`);
+                speak(`Level ${currentLevel} complete! Moving to next level.`);
+                
+                setTimeout(() => {
+                    currentLevel++;
+                    resetLevel();
+                }, 2000);
+            } else {
+                showMessage("Congratulations! You completed all levels! You've moved on successfully!");
+                speak("Congratulations! You completed all levels! You've moved on successfully!");
+                
+                setTimeout(() => {
+                    gameOverElement.classList.remove('hidden');
+                    gameOverMessageElement.innerHTML = `
+                        Congratulations! You completed all levels!<br>
+                        You've successfully moved on from your ex!<br>
+                        Remember: Don't be foolish, find someone new!
+                    `;
+                }, 2000);
+            }
+        }
+
+        // Reset level
+        function resetLevel() {
+            gameActive = false;
+            thirdPartyFound = false;
+            
+            // Reset positions based on level
+            switch (currentLevel) {
+                case 1:
+                    playerPosition = { x: 1, y: 1 };
+                    exPosition = { x: 13, y: 13 };
+                    thirdPartyPosition = { x: 7, y: 7 };
+                    exitPosition = { x: 13, y: 1 };
+                    break;
+                case 2:
+                    playerPosition = { x: 1, y: 1 };
+                    exPosition = { x: 13, y: 13 };
+                    thirdPartyPosition = { x: 7, y: 7 };
+                    exitPosition = { x: 13, y: 1 };
+                    break;
+                case 3:
+                    playerPosition = { x: 1, y: 1 };
+                    exPosition = { x: 13, y: 13 };
+                    thirdPartyPosition = { x: 7, y: 7 };
+                    exitPosition = { x: 13, y: 1 };
+                    break;
+                case 4:
+                    playerPosition = { x: 1, y: 1 };
+                    exPosition = { x: 13, y: 13 };
+                    thirdPartyPosition = { x: 7, y: 7 };
+                    exitPosition = { x: 13, y: 1 };
+                    break;
+                case 5:
+                    playerPosition = { x: 1, y: 1 };
+                    exPosition = { x: 13, y: 13 };
+                    thirdPartyPosition = { x: 7, y: 7 };
+                    exitPosition = { x: 13, y: 1 };
+                    break;
+            }
+            
+            updateUI();
+            createMaze();
+            showMessage(`Level ${currentLevel}: Find the Third Party in the maze! Avoid your Ex!`);
+            speak(`Level ${currentLevel}: Find the Third Party in the maze! Avoid your Ex!`);
+        }
+
+        // Game over
+        function gameOver() {
+            gameActive = false;
+            playSound('gameOver');
+            
+            gameOverElement.classList.remove('hidden');
+            gameOverMessageElement.innerHTML = `
+                You ran out of lives! Your ex caught you too many times.<br>
+                Remember: Move on and don't be foolish! Find someone new!
+            `;
+            speak("Game over! You ran out of lives! Move on and don't be foolish!");
+        }
+
+        // Update UI
+        function updateUI() {
+            livesElement.textContent = `Lives: ${lives}`;
+            levelElement.textContent = `Level: ${currentLevel}`;
+            foundElement.textContent = `Third Party Found: ${thirdPartyFound ? 'Yes' : 'No'}`;
+        }
+
+        // Show message
+        function showMessage(message) {
+            messageElement.textContent = message;
+        }
+
+        // Play sound
+        function playSound(soundName) {
+            if (soundEnabled && sounds[soundName]) {
+                sounds[soundName].currentTime = 0;
+                sounds[soundName].play().catch(e => console.log("Audio play error:", e));
+            }
+        }
+
+        // Text to speech
+        function speak(text) {
+            if ('speechSynthesis' in window && soundEnabled) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 1.0;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+
+        startBtn.addEventListener('click', () => {
+            if (!gameActive) {
+                gameActive = true;
+                showMessage("Game started! Find the Third Party and avoid your Ex!");
+                speak("Game started! Find the Third Party and avoid your Ex!");
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            resetLevel();
+        });
+
+        restartGameBtn.addEventListener('click', () => {
+            gameOverElement.classList.add('hidden');
+            initGame();
+        });
+
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        });
+
+        // Initialize game on load
+        initGame();
+    </script>
+</body>
+</html>
